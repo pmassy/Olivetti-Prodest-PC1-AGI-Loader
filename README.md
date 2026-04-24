@@ -60,7 +60,7 @@ Il loader usa questo interrupt per:
 selezionare la modalità video scelta dall’utente;
 configurare la modalità 16 colori;
 applicare le tabelle colore corrette;
-mantenere il comportamento coerente durante eventuali cambi modalità effettuati dal gioco.
+mantenere il comportamento coerente durante eventuali cambi modalità effettuati dal gioco (ad esempio visualizzando l'inventario oppure premendo ctrl+r durante il gioco).
 
 Le modalità gestite sono:
 
