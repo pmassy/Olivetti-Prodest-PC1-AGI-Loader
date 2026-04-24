@@ -11,7 +11,7 @@ Il progetto consente di utilizzare l’interprete AGI in modalità video a 16 co
 L’Olivetti PC1 dispone di capacità video superiori alla CGA standard. In particolare, il sistema può lavorare con modalità a 16 colori, ma il comportamento cambia a seconda dell’uscita utilizzata:
 
 - su uscita composita DIN verso TV è possibile ottenere una resa a 16 colori scelti da una palette di 512 tramite configurazione dedicata della modalità video;
-- su monitor CGA/RGB solo i 16 colori base risultano disponibili e con un mapping fisso, non direttamente correggibile tramite semplice impostazione della paltte.
+- su monitor CGA/RGB solo i 16 colori base risultano disponibili e con un mapping fisso, non direttamente correggibile tramite semplice impostazione della palette.
 
 L’interprete AGI Sierra nasce invece per hardware CGA standard e non conosce direttamente queste modalità estese del PC1.
 
