@@ -1,4 +1,4 @@
-# PC1 AGI Loader
+  # PC1 AGI Loader
 
 Loader custom per giochi Sierra AGI progettato per Olivetti Prodest PC1.
 
@@ -227,9 +227,9 @@ Ogni carattere è una bitmap 8x8.
 
 Il font è stato disegnato con un numero di pixel orizzontali pari per evitare distorsioni nella modalità grafica a 16 colori del PC1.
 
-La patch font è compatibile con:
+La patch font è compatibile con tutte le versioni di AGI
 
-AGI 2.917
+
 
 ## Memory / Offsets Reference
 
@@ -292,7 +292,7 @@ esecuzione tramite loader unico;
 nessun TSR esterno richiesto.
 
 ## Limitazioni note
-la patch font è compatibile con AGI 2.917;
+la patch font è compatibile con tutte le versioni di AGI;
 il comportamento video differisce tra DOSBox e hardware reale;
 la resa cromatica finale dipende dal tipo di uscita video e dal monitor utilizzato;
 il file CGA_GRAF.OVL deve essere sostituito con la versione modificata.
