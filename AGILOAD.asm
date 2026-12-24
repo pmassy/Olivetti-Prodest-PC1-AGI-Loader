@@ -992,9 +992,9 @@ colorize_title_line_red proc near
 
         mov     ax, 0B800h
         mov     es, ax
-        mov     di, 163         ; row 1, column 1, attribute byte
+        mov     di, 1125        ; row 7, column 2, attribute byte
         mov     al, 04h         ; red on black
-        mov     cx, 77          ; text area only, border excluded
+        mov     cx, 76          ; text area only, borders excluded
 
 ctr_red_loop:
         mov     es:[di], al
@@ -1018,36 +1018,36 @@ colorize_launcher_yellow proc near
         mov     es, ax
         mov     al, 0Eh         ; bright yellow on black
 
-        mov     di, 323         ; row 2, column 1, attribute byte
-        mov     cx, 77
+        mov     di, 165         ; row 1, column 2, attribute byte
+        mov     cx, 76
 cly_row2:
         mov     es:[di], al
         add     di, 2
         loop    cly_row2
 
-        mov     di, 483         ; row 3, column 1, attribute byte
-        mov     cx, 77
+        mov     di, 325         ; row 2, column 2, attribute byte
+        mov     cx, 76
 cly_row3:
         mov     es:[di], al
         add     di, 2
         loop    cly_row3
 
-        mov     di, 643         ; row 4, column 1, attribute byte
-        mov     cx, 77
+        mov     di, 485         ; row 3, column 2, attribute byte
+        mov     cx, 76
 cly_row4:
         mov     es:[di], al
         add     di, 2
         loop    cly_row4
 
-        mov     di, 803         ; row 5, column 1, attribute byte
-        mov     cx, 77
+        mov     di, 645         ; row 4, column 2, attribute byte
+        mov     cx, 76
 cly_row5:
         mov     es:[di], al
         add     di, 2
         loop    cly_row5
 
-        mov     di, 963         ; row 6, column 1, attribute byte
-        mov     cx, 77
+        mov     di, 805         ; row 5, column 2, attribute byte
+        mov     cx, 76
 cly_row6:
         mov     es:[di], al
         add     di, 2
@@ -1073,53 +1073,53 @@ hard_exit:
 ; ===============================
 			 
 			   
-msg_title db '+-----------------------------------------------------------------------------+',13,10
-          db '| Olivetti PC1 16-Color DIN/CGA Video Patch with Font Patch by M.Pascuzzi&GPT |',13,10
-		  db '|             ___   __________   __    ____  ___    ____  __________          |',13,10
-          db '|            /   | / ____/  _/  / /   / __ \/   |  / __ \/ ____/ __ \         |',13,10
-          db '|           / /| |/ / __ / /   / /   / / / / /| | / / / / __/ / /_/ /         |',13,10
-          db '|          / ___ / /_/ // /   / /___/ /_/ / ___ |/ /_/ / /___/ _, _/          |',13,10
-          db '|         /_/  |_\____/___/  /_____/\____/_/  |_/_____/_____/_/ |_|           |',13,10
-		  db '|                                                                             |',13,10
-          db '|      For Agi (Sierra) Games  Works only with interpreter version 2.917      |',13,10
-          db '+-----------------------------------------------------------------------------+',13,10
-		  db '                                                                               ',13,10,'$'
-		  
-menu_video  db 13,10
-			db '   A. Default AGI video mode',13,10
-            db '   B. 16 color MONITOR mode',13,10
-            db '   C. 16 color TV mode',13,10
-            db '   H. About',13,10
-            db '                      ',13,10
-            db '   E. Exit',13,10,'$'
+msg_title db ' +----------------------------------------------------------------------------+',13,10
+          db ' |            ___   _________     __    ____  ___    ____  __________         |',13,10
+          db ' |           /   | / ____/  _/   / /   / __ \/   |  / __ \/ ____/ __ \        |',13,10
+          db ' |          / /| |/ / __ / /    / /   / / / / /| | / / / / __/ / /_/ /        |',13,10
+          db ' |         / ___ / /_/ // /    / /___/ /_/ / ___ |/ /_/ / /___/ _, _/         |',13,10
+          db ' |        /_/  |_\____/__ /   /_____/\____/_/  |_/_____/_____/_/ |_|          |',13,10
+          db ' |                                                                            |',13,10
+          db ' | PC1/CGA(Yamaha V6355-D) 16-Color Video/Font Patch by Massimiliano Pascuzzi |',13,10
+          db ' |       For A.G.I.(Adventure Game Interpreter) Games by Sierra On-Line       |',13,10
+          db ' +----------------------------------------------------------------------------+',13,10
+          db 13,10,'$'
+
+menu_video db 13,10
+           db '  (A) CGA/EGA Default mode.',13,10
+           db '  (B) PC1/CGA MONITOR mode.',13,10
+           db '  (C) PC1/CGA TV(RGB) mode.',13,10
+           db 13,10
+           db '  (H) About the AGI LOADER.',13,10
+           db '  (E) EXIT - Return to DOS.',13,10,'$'
 
 msg_help_history db ' +----------------------------------------------------------------------------+',13,10
-                 db ' |                    AGI LOADER for Olivetti Prodest PC1                     |',13,10
-				 db ' |                                   About                                    |',13,10
-				 db ' +----------------------------------------------------------------------------+',13,10
-				 db ' |This loader allows running Sierra AGI games on Olivetti Prodest PC1 hardware|',13,10
-				 db ' |Works only with AGI interpreter version 2.917                               |',13,10
-				 db ' |                                                                            |',13,10				 
-				 db ' |OPTIONS                                                                     |',13,10
-				 db ' |-------                                                                     |',13,10
-				 db ' |A - Default AGI video mode                                                  |',13,10
-				 db ' |    Uses the original video configuration handled by the AGI interpreter.   |',13,10
-				 db ' |B - 16 color MONITOR mode                                                   |',13,10
-				 db ' |    Enables extended palette for CGA monitor Uses color remapping table     |',13,10
-				 db ' |C - 16 color TV mode                                                        |',13,10
-				 db ' |    Enables extended custom palette for composite-like output               |',13,10
-				 db ' |FONT PATCH                                                                  |',13,10
-				 db ' |----------                                                                  |',13,10
-				 db ' |Optional improved font rendering for CGA mode.                              |',13,10
-				 db ' |                                                                            |',13,10
-				 db ' |(c) Massimiliano Pascuzzi Ver 1.0 24/04/2026                                |',13,10
-				 db ' |  Use this link:github.com/tuo/progetto                                     |',13,10
-				 db ' |                                                                            |',13,10				 
-				 db ' |Press ESC to return to main menu...                                         |',13,10
-				 db ' +----------------------------------------------------------------------------+',13,10,'$'
+                 db ' |                                   ABOUT:                                   |',13,10
+                 db ' |              AGI LOADER* (ver. 1.00) for PC1 Olivetti Prodest              |',13,10
+                 db ' | This loader allows to display A.G.I. games by Sierra On-Line in 16 colors, |',13,10
+                 db ' | utilizing the PC1 Olivetti Prodest graphics hardware (CGA/Yamaha V6355-D). |',13,10
+                 db ' +----------------------------------------------------------------------------+',13,10
+                 db ' |                                  OPTIONS:                                  |',13,10
+                 db ' | (A) CGA/EGA Default mode.                                                  |',13,10
+                 db ' |     - The A.G.I. interpreter''s original video configuration.               |',13,10
+                 db ' | (B) PC1/CGA MONITOR mode.                                                  |',13,10
+                 db ' |     - Remapping the 16-color palette table for CGA/EGA monitors.           |',13,10
+                 db ' | (C) PC1/CGA TV(RGB) mode.                                                  |',13,10
+                 db ' |     - Enables extended custom 16-color palette for Composite/TV output.    |',13,10
+                 db ' |                                  ________                                  |',13,10
+                 db ' | (A)/(B)/(C) include FONTS PATCH:                                           |',13,10
+                 db ' |                     - Improved font rendering for PC1/CGA(Yamaha V6355-D). |',13,10
+                 db ' +----------------------------------------------------------------------------+',13,10
+                 db ' |                                  CREDITS:                                  |',13,10
+                 db ' |                       *(C)2026 Massimiliano Pascuzzi                       |',13,10
+                 db ' |            Olivetti & Sierra On-Line are registered trademarks.            |',13,10
+                 db ' |  SEE THIS LINK: https://github.com/pmassy/Olivetti-Prodest-PC1-AGI-Loader  |',13,10
+                 db ' +----------------------------------------------------------------------------+',13,10
+                 db ' |                     PRESS (ESC) TO RETURN TO MAIN MENU                     |',13,10
+                 db ' +----------------------------------------------------------------------------+',13,10,'$'
 
-question_patch db ' Apply character patch? [Y/N] $'
-msg_prompt db 13,10,' Enter your choice: $'
+question_patch db 13,10,'Apply font patch? [Y/N] $'
+msg_prompt db 13,10,'Enter your choice: $'
 crlf db 13,10,'$'
 
 msg_cga_graf_ok db ' Checking modified CGA_GRAF.OVL ... [OK]',13,10,'$'
