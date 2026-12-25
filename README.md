@@ -2,26 +2,31 @@
 
 [English version](#pc1-agi-loader--english-version)
 
-Loader custom per giochi Sierra AGI progettato per Olivetti Prodest PC1.
+Loader personalizzato per i giochi Sierra AGI, progettato per l'Olivetti Prodest PC1.
 
-Il progetto consente di utilizzare l’interprete AGI in modalità video a 16 colori sul PC1, sia tramite uscita composita DIN verso TV, sia tramite monitor CGA/RGB, integrando anche una patch font runtime per correggere la resa dei caratteri in modalità grafica estesa.
+Il progetto permette di utilizzare l'interprete AGI nelle modalità video a 16 colori del PC1, sia tramite l'uscita composita DIN verso TV sia tramite un monitor CGA/RGB. Integra inoltre una patch font applicata a runtime, per migliorare la resa dei caratteri nella modalità grafica estesa.
+
+> [!IMPORTANT]
+> Il loader completo e le patch video distribuite in questo repository sono specifici per l'interprete AGI **2.917**.
 
 ---
 
 ## Obiettivo del progetto
 
-L’Olivetti PC1 dispone di capacità video superiori alla CGA standard. In particolare, il sistema può lavorare con modalità a 16 colori, ma il comportamento cambia a seconda dell’uscita utilizzata:
+L'Olivetti PC1 dispone di capacità video superiori a quelle della CGA standard. In particolare, il sistema può operare in modalità a 16 colori, ma il comportamento varia in funzione dell'uscita video utilizzata:
 
-- su uscita composita DIN verso TV è possibile ottenere una resa a 16 colori scelti da una palette di 512 tramite configurazione dedicata della modalità video;
-- su monitor CGA/RGB solo i 16 colori base risultano disponibili e con un mapping fisso, non direttamente correggibile tramite semplice impostazione della palette.
+| Uscita video | Caratteristiche |
+| --- | --- |
+| **TV / composita DIN** | 16 colori selezionabili da una palette di 512, tramite una configurazione dedicata della modalità video. |
+| **Monitor CGA/RGB** | 16 colori base con una corrispondenza fissa, non direttamente correggibile tramite i registri della palette. |
 
-L’interprete AGI Sierra nasce invece per hardware CGA standard e non conosce direttamente queste modalità estese del PC1.
+L'interprete AGI di Sierra è stato progettato per hardware CGA standard e non supporta direttamente queste modalità estese del PC1.
 
 Il loader nasce quindi con tre obiettivi principali:
 
-- attivare e gestire la modalità 16 colori su uscita composita;
-- attivare e correggere la modalità 16 colori su monitor CGA/RGB tramite remapping software;
-- sostituire il font originale AGI con un font custom compatibile con la modalità grafica estesa.
+- Attivare e gestire la modalità a 16 colori sull'uscita composita.
+- Attivare e correggere la modalità a 16 colori sui monitor CGA/RGB tramite rimappatura software dei colori.
+- Sostituire il font originale AGI con un font personalizzato compatibile con la modalità grafica estesa.
 
 ---
 
@@ -29,13 +34,12 @@ Il loader nasce quindi con tre obiettivi principali:
 
 Il progetto si basa su due componenti:
 
-- `AGILOAD.COM`  
-  loader DOS che avvia il gioco, installa gli hook necessari e applica le patch runtime;
+| Componente | Funzione |
+| --- | --- |
+| [`AGILOAD.COM`](AGILOAD.COM) | Loader DOS che avvia il gioco, installa gli hook necessari e applica le patch a runtime. |
+| [`CGA_GRAF.OVL` modificato](CGA_GRAF.ovl) | Overlay grafico AGI modificato per delegare l'inizializzazione video al loader tramite `INT 60h`. |
 
-- `CGA_GRAF.OVL` modificato  
-  overlay grafico AGI patchato per delegare l’inizializzazione video al loader tramite `INT 60h`.
-
-La pipeline generale diventa:
+Il flusso generale di esecuzione è il seguente:
 
 ```text
 AGI
@@ -46,266 +50,262 @@ INT 60h
   ↓
 AGILOAD.COM
   ↓
-inizializzazione video / patch colore / patch font
+Inizializzazione video / patch colore / patch font
   ↓
-gioco AGI
+Gioco AGI
 ```
 
 ## Hook INT 60h
 
-La versione modificata di CGA_GRAF.OVL sostituisce la routine originale di inizializzazione video con una chiamata a INT 60h.
+La versione modificata di `CGA_GRAF.OVL` sostituisce la routine originale di inizializzazione video con una chiamata a `INT 60h`.
 
-In questo modo, ogni volta che AGI inizializza o reinizializza il video, il controllo passa al loader.
+Ogni volta che AGI inizializza o reinizializza il video, il controllo viene quindi trasferito al loader.
 
-Il loader usa questo interrupt per:
+Il loader utilizza questo interrupt per:
 
-selezionare la modalità video scelta dall’utente;
-configurare la modalità 16 colori;
-applicare le tabelle colore corrette;
-mantenere il comportamento coerente durante eventuali cambi modalità effettuati dal gioco (ad esempio visualizzando l'inventario oppure premendo ctrl+r durante il gioco).
+- Selezionare la modalità video scelta dall'utente.
+- Configurare la modalità a 16 colori.
+- Applicare le tabelle colore corrette.
+- Mantenere un comportamento coerente durante i cambi di modalità effettuati dal gioco, per esempio quando viene visualizzato l'inventario o si preme Ctrl+R durante il gioco.
 
-Le modalità gestite sono:
+Le modalità supportate sono:
 
-Default AGI video mode;
-16-color Monitor mode;
-16-color TV mode.
+| Tasto | Modalità |
+| --- | --- |
+| **A** | Modalità video AGI predefinita (CGA/EGA). |
+| **B** | Modalità Monitor a 16 colori. |
+| **C** | Modalità TV a 16 colori. |
 
-## Attivazione della modalità 16 colori
+## Attivazione della modalità a 16 colori
 
-La modalità estesa del PC1 viene configurata tramite scrittura diretta sulle porte video.
+La modalità grafica estesa del PC1 viene configurata mediante la scrittura diretta sulle porte di I/O video.
 
-Le porte coinvolte sono:
+| Porta | Funzione |
+| --- | --- |
+| `3DDh` | Porta di controllo/latch usata per inizializzare la sequenza SCGA (nome non ufficiale della modalità video a 16 colori del PC1). |
+| `3DEh` | Porta dati utilizzata per inviare la sequenza dei registri SCGA. |
+| `3D8h` | Registro di controllo video CGA/PC1. |
+| `3D9h` | Registro colore/palette CGA. |
 
-3DDh
-porta di controllo/latch usata per inizializzare la sequenza SCGA (nome non ufficiale della modalita' video a 16 colori del pc1);
-3DEh
-porta dati utilizzata per inviare la sequenza dei registri SCGA;
-3D8h
-registro di controllo video CGA/PC1;
-3D9h
-registro colore/palette CGA.
+Il loader contiene tabelle di configurazione SCGA che vengono inviate byte per byte alle porte `3DDh` e `3DEh`.
 
-Il loader contiene tabelle di configurazione SCGA che vengono inviate byte per byte alle porte 3DDh e 3DEh.
-
-Successivamente, a seconda della modalità scelta, vengono impostati i registri 3D8h e 3D9h per ottenere il comportamento video desiderato.
+Successivamente, in funzione della modalità selezionata, vengono configurati i registri `3D8h` e `3D9h` per ottenere il comportamento video desiderato.
 
 ## Modalità TV / composita
 
-La modalità TV utilizza l’uscita composita DIN del PC1.
+La modalità TV utilizza l'uscita composita DIN del PC1.
 
-In questa modalità il colore è determinato dal comportamento composito del segnale video e dalla sequenza SCGA impostata dal loader.
+In questa modalità il colore è determinato dal comportamento del segnale video composito e dalla sequenza SCGA configurata dal loader.
 
-Il flusso è:
+Il processo si articola nelle seguenti fasi:
 
-il loader carica la tabella SCGA specifica per la modalità TV;
-programma le porte 3DDh e 3DEh;
-imposta i registri video tramite 3D8h e 3D9h;
-forza il percorso AGI corretto tramite la routine intercettata da INT 60h.
+1. Il loader carica la tabella SCGA specifica per la modalità TV.
+2. Programma le porte `3DDh` e `3DEh`.
+3. Configura i registri video tramite `3D8h` e `3D9h`.
+4. Forza il percorso di esecuzione AGI corretto tramite la routine intercettata da `INT 60h`.
 
-Questa modalità consente di ottenere una resa stabile a 16 colori su TV tramite uscita composita.
+Questa modalità consente di ottenere una resa stabile a 16 colori su TV tramite l'uscita composita.
 
 ## Modalità Monitor / RGB
 
-Su monitor CGA/RGB il comportamento è diverso.
+Sui monitor CGA/RGB il comportamento è differente.
 
-La modalità 16 colori viene attivata a livello hardware, ma i colori mostrati dal monitor seguono un mapping fisso. Per questo motivo non è sufficiente impostare una palette tramite registri.
+La modalità a 16 colori viene attivata a livello hardware, ma i colori visualizzati dal monitor seguono una corrispondenza fissa. Non è quindi sufficiente configurare la palette tramite i registri.
 
-In questa modalità il loader deve intervenire sulle tabelle colore interne di AGI.
+In questa modalità il loader deve intervenire sulle tabelle colore interne di AGI, che utilizza due distinti percorsi di rendering.
 
-AGI utilizza due pipeline distinte:
+### Picture / fondali
 
-Picture / fondali
+Le picture utilizzano una tabella all'indirizzo:
 
-Le picture utilizzano una tabella a:
-
-DS:1D2C
-
-Questa tabella contiene il mapping dei colori dei fondali.
-La struttura è composta da 16 entry, una per ogni colore logico AGI.
-
-Il mapping delle picture non usa direttamente XLAT, ma routine dedicate che leggono questa tabella e producono i valori usati dal rendering.
-
-View / sprite
-
-Le view, cioè ego e oggetti animati, utilizzano una tabella a:
-
-DS:1D5C
-
-Questa tabella viene usata tramite istruzione XLAT.
-
-Il flusso è:
 ```text
-colore logico AGI
+DS:1D2C
+```
+
+La tabella contiene la corrispondenza dei colori dei fondali ed è composta da 16 voci, una per ciascun colore logico AGI.
+
+La rimappatura dei colori delle picture non utilizza direttamente `XLAT`, ma routine dedicate che leggono questa tabella e producono i valori utilizzati dal rendering.
+
+### View / sprite
+
+Le view, che comprendono il personaggio principale (ego) e gli oggetti animati, utilizzano una tabella all'indirizzo:
+
+```text
+DS:1D5C
+```
+
+La tabella viene consultata mediante l'istruzione `XLAT`.
+
+```text
+Colore logico AGI
   ↓
 XLAT
   ↓
-valore hardware / packed value
+Valore hardware / valore packed
 ```
-Remapping runtime
 
-In modalità monitor il loader sovrascrive a runtime entrambe le tabelle:
+### Rimappatura a runtime
 
-DS:1D2C per i fondali;
-DS:1D5C per le view.
+In modalità Monitor il loader sovrascrive a runtime entrambe le tabelle:
 
-Questo consente di riallineare i colori logici AGI ai 16 colori fisici mostrati dal monitor CGA/RGB.
+| Indirizzo | Elementi interessati |
+| --- | --- |
+| `DS:1D2C` | Picture / fondali |
+| `DS:1D5C` | View / sprite |
+
+Questo consente di riallineare i colori logici AGI ai 16 colori fisici visualizzati dal monitor CGA/RGB.
 
 ## Patch font integrata
 
-La patch font non carica un nuovo font BIOS in modo standard. In modalità grafica CGA, AGI gestisce il disegno dei caratteri tramite proprie routine e non tramite un font BIOS programmabile come accade su hardware EGA/VGA.
+La patch font non carica un nuovo font BIOS nel modo convenzionale. In modalità grafica CGA, AGI gestisce il disegno dei caratteri tramite proprie routine, anziché utilizzare un font BIOS programmabile come avviene su hardware EGA/VGA.
 
-Per questo il loader installa un hook su `INT 10h` e intercetta solo le chiamate rilevanti usate da AGI in modalità video `04h`.
+Il loader installa quindi un hook su `INT 10h` e intercetta soltanto le chiamate rilevanti utilizzate da AGI in modalità video `04h`.
 
-La patch controlla prima la modalità video leggendo il BIOS Data Area:
+La patch verifica innanzitutto la modalità video leggendo la BIOS Data Area all'indirizzo:
 
+```text
 0040:0049
+```
 
-e interviene solo se il valore è 04h.
+Interviene esclusivamente se il valore è `04h`.
 
-Chiamate intercettate
+### Chiamate intercettate
 
-La patch intercetta in particolare:
+| Interrupt | Funzione della patch |
+| --- | --- |
+| `INT 10h / AH=03h` | Memorizzazione del carattere da ridisegnare. |
+| `INT 10h / AH=09h` | Sostituzione del glifo con quello del font personalizzato. |
 
-INT 10h / AH=03h
-INT 10h / AH=09h
+Tutte le altre chiamate vengono inoltrate all'handler originale di `INT 10h`.
 
-Tutte le altre chiamate vengono inoltrate al vecchio handler INT 10h.
+### Salvataggio del carattere
 
-Salvataggio del carattere
+Quando il loader intercetta `AH=03h`, salva il valore di `AL` nella variabile interna:
 
-Quando intercetta:
-
-AH=03h
-
-il loader salva il valore di AL nella variabile interna:
-
+```text
 last_char
+```
 
-Questo valore rappresenta il carattere AGI che dovrà essere ridisegnato usando il font custom.
+Questo valore rappresenta il carattere AGI che dovrà essere ridisegnato utilizzando il font personalizzato.
 
-Sostituzione del glifo
+### Sostituzione del glifo
 
-Quando intercetta:
+Quando viene intercettata la chiamata `AH=09h`, la patch verifica il valore di `AL`.
 
-AH=09h
+Se `AL` è diverso da `80h`, il loader:
 
-la patch verifica il valore di AL.
+1. Forza `AL = 80h`.
+2. Utilizza `last_char` come indice nel font personalizzato.
+3. Calcola l'offset del glifo: `last_char * 8`.
+4. Copia gli 8 byte del glifo nella memoria AGI, all'indirizzo `DS:0E9E`.
+5. Trasferisce il controllo all'handler originale di `INT 10h`.
 
-Se AL è diverso da 80h, il loader:
+```text
+Carattere AGI (last_char)
+  ↓
+Offset = last_char × 8
+  ↓
+Glifo personalizzato (8 byte)
+  ↓
+DS:0E9E — bitmap del carattere 80h
+  ↓
+Handler originale INT 10h
+```
 
-forza AL = 80h;
-usa last_char come indice nel font custom;
-calcola l’offset del glifo:
-last_char * 8
-copia gli 8 byte del glifo custom nella memoria AGI a:
-DS:0E9E
-passa poi il controllo al vecchio handler INT 10h.
+In pratica, AGI continua a disegnare il carattere `80h`, ma la patch ha già sostituito in memoria la bitmap associata a quel carattere con il glifo del carattere reale, salvato in `last_char`.
 
-In pratica, AGI continua a disegnare il carattere 80h, ma prima della chiamata al vecchio handler il loader ha sostituito in memoria il bitmap associato a quel carattere con il glifo custom corrispondente al carattere reale salvato in last_char.
+Il carattere `80h` viene quindi utilizzato come contenitore per il glifo personalizzato appena copiato.
 
-Il carattere 80h viene quindi usato come carattere “contenitore” per il glifo custom appena copiato.
+### Testo invertito
 
-Testo invertito
+Se `AL` è già uguale a `80h`, la patch segue un percorso specifico.
 
-Se invece AL è già 80h, la patch segue un percorso speciale.
+Il glifo associato a `last_char` viene comunque copiato, ma su ciascun byte viene eseguita l'istruzione:
 
-In questo caso copia comunque il glifo associato a last_char, ma byte per byte esegue:
-
+```asm
 not al
+```
 
-prima di scriverlo in DS:0E9E.
+prima della scrittura in memoria all'indirizzo `DS:0E9E`.
 
-Questo produce una versione invertita del glifo, necessaria per preservare il comportamento del testo invertito usato da AGI.
+Il risultato è una versione invertita del glifo, necessaria per preservare il comportamento del testo invertito utilizzato da AGI.
 
-Struttura del font custom
+### Struttura del font personalizzato
 
-Il font, disegnato dal mio amico Davide Ottonelli, integrato nel loader, è composto da:
+Il font, disegnato dal mio amico **Davide Ottonelli** e integrato nel loader, presenta le seguenti caratteristiche:
 
-256 caratteri
-8 byte per carattere
-2048 byte totali
+| Parametro | Valore |
+| --- | --- |
+| Numero di caratteri | 256 |
+| Dimensione del glifo | 8 × 8 pixel |
+| Byte per carattere | 8 |
+| Dimensione complessiva | 2.048 byte |
 
-Ogni carattere è una bitmap 8x8.
+Il font è stato progettato con un numero pari di pixel in orizzontale, per evitare distorsioni nella modalità grafica a 16 colori del PC1.
 
-Il font è stato disegnato con un numero di pixel orizzontali pari per evitare distorsioni nella modalità grafica a 16 colori del PC1.
+La sola patch font è dichiarata compatibile con tutte le versioni di AGI. Il loader completo e le patch video qui distribuite sono invece specifici per l'interprete AGI **2.917**.
 
-La patch font è dichiarata compatibile con tutte le versioni di AGI. Il loader completo e le patch video qui distribuite sono specifici per l’interprete AGI 2.917.
+## Riferimenti a memoria e offset
 
+Principali offset individuati durante il reverse engineering:
 
+| Indirizzo o interrupt | Funzione |
+| --- | --- |
+| `DS:1128h` | Flag della modalità video utilizzato da AGI per distinguere i percorsi monitor e composito. |
+| `DS:1D2C` | Tabella colore delle picture / fondali. |
+| `DS:1D5C` | Tabella colore delle view / sprite, consultata tramite `XLAT`. |
+| `DS:0E9E` | Area in cui viene copiato temporaneamente il glifo personalizzato utilizzato dalla patch font. |
+| `INT 60h` | Interrupt personalizzato che delega l'inizializzazione video al loader. |
+| `INT 10h` | Interrupt BIOS video intercettato dalla patch font. |
 
-## Memory / Offsets Reference
+## Utilizzo
 
-Offset principali individuati durante il reverse engineering:
+> [!WARNING]
+> Prima di procedere, conservare una copia dell'overlay originale `CGA_GRAF.OVL`.
 
-DS:1128h
+1. Copiare il file modificato `CGA_GRAF.OVL` nella directory del gioco, sostituendo l'originale.
+2. Copiare `AGILOAD.COM` nella stessa directory.
+3. Avviare il loader:
 
-Flag modalità video usato da AGI per distinguere i rami monitor/composito.
+   ```bat
+   AGILOAD.COM
+   ```
 
-DS:1D2C
+4. Selezionare la modalità video desiderata dal menu:
 
-Tabella colore delle picture/fondali.
+   | Tasto | Modalità |
+   | --- | --- |
+   | **A** | CGA/EGA predefinita |
+   | **B** | Monitor PC1/CGA a 16 colori |
+   | **C** | TV PC1/CGA a 16 colori |
 
-DS:1D5C
+5. Quando richiesto, scegliere se applicare la patch font:
 
-Tabella colore delle view/sprite, usata tramite XLAT.
-
-DS:0E9E
-
-Area in cui viene copiato temporaneamente il glifo custom usato dalla patch font.
-
-INT 60h
-
-Interrupt custom usato per delegare al loader l’inizializzazione video.
-
-INT 10h
-
-Interrupt BIOS video intercettato dalla patch font.
-
-Utilizzo
-
-## Per usare il loader:
-
-copiare il file modificato:
-CGA_GRAF.OVL
-
-nella directory del gioco, sovrascrivendo quello originale;
-
-copiare nella stessa directory:
-AGILOAD.COM
-avviare:
-AGILOAD.COM
-selezionare la modalità desiderata dal menu:
-A - Default AGI video mode
-B - 16-color Monitor mode
-C - 16-color TV mode
-
-quando richiesto, scegliere se applicare la patch font:
-Y - enable font patch
-N - use original font
-
-Conservare una copia dell’overlay originale prima di sostituirlo.
+   - **Y** — Attiva la patch font.
+   - **N** — Utilizza il font originale.
 
 ## Stato del progetto
 
 Funzionalità operative:
 
-modalità TV/composita a 16 colori;
-modalità monitor/RGB a 16 colori con remapping software;
-patch font integrata;
-esecuzione tramite loader unico;
-nessun TSR esterno richiesto.
+- Modalità TV/composita a 16 colori.
+- Modalità monitor/RGB a 16 colori con rimappatura software.
+- Patch font integrata.
+- Avvio dei giochi mediante un unico loader.
+- Nessun TSR esterno richiesto.
 
 ## Limitazioni note
-la compatibilità dichiarata della sola patch font non implica la compatibilità del loader completo: questa versione richiede AGI 2.917;
-il comportamento video differisce tra DOSBox e hardware reale;
-la resa cromatica finale dipende dal tipo di uscita video e dal monitor utilizzato;
-il file CGA_GRAF.OVL deve essere sostituito con la versione modificata.
+
+- La compatibilità dichiarata della sola patch font non implica la compatibilità del loader completo: questa versione richiede AGI 2.917.
+- Il comportamento video può differire tra DOSBox e l'hardware reale.
+- La resa cromatica finale dipende dal tipo di uscita video e dal monitor utilizzato.
+- Il file `CGA_GRAF.OVL` originale deve essere sostituito con la versione modificata.
 
 ## Note
 
 Il progetto è stato sviluppato e testato su hardware reale Olivetti PC1.
 
-L’obiettivo non è modificare la logica dei giochi AGI, ma adattare il layer video alle caratteristiche specifiche del PC1.
+L'obiettivo non è modificare la logica dei giochi AGI, ma adattare il layer video alle caratteristiche specifiche del PC1.
 
 ## Licenza e crediti
 
