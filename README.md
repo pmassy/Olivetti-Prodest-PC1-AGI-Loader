@@ -7,7 +7,7 @@ Loader personalizzato per i giochi Sierra AGI, progettato per l'Olivetti Prodest
 Il progetto permette di utilizzare l'interprete AGI nelle modalità video a 16 colori del PC1, sia tramite l'uscita composita DIN verso TV sia tramite un monitor CGA/RGB. Integra inoltre una patch font applicata a runtime, per migliorare la resa dei caratteri nella modalità grafica estesa.
 
 > [!IMPORTANT]
-> Il loader completo e le patch video distribuite in questo repository sono specifici per l'interprete AGI **2.917**.
+> La patch è compatibile con **tutte le versioni dell'interprete AGI**.
 
 ---
 
@@ -243,7 +243,7 @@ Il font, disegnato dal mio amico **Davide Ottonelli** e integrato nel loader, pr
 
 Il font è stato progettato con un numero pari di pixel in orizzontale, per evitare distorsioni nella modalità grafica a 16 colori del PC1.
 
-La sola patch font è dichiarata compatibile con tutte le versioni di AGI. Il loader completo e le patch video qui distribuite sono invece specifici per l'interprete AGI **2.917**.
+La patch è compatibile con tutte le versioni dell'interprete AGI.
 
 ## Riferimenti a memoria e offset
 
@@ -296,7 +296,6 @@ Funzionalità operative:
 
 ## Limitazioni note
 
-- La compatibilità dichiarata della sola patch font non implica la compatibilità del loader completo: questa versione richiede AGI 2.917.
 - Il comportamento video può differire tra DOSBox e l'hardware reale.
 - La resa cromatica finale dipende dal tipo di uscita video e dal monitor utilizzato.
 - Il file `CGA_GRAF.OVL` originale deve essere sostituito con la versione modificata.
@@ -322,6 +321,9 @@ Il progetto è indipendente e non è affiliato né approvato da Olivetti, Yamaha
 Custom loader for Sierra AGI games, designed for the Olivetti Prodest PC1.
 
 The project allows the AGI interpreter to run in 16-color video modes on the PC1, through either the DIN composite TV output or a CGA/RGB monitor. It also integrates a runtime font patch to improve character rendering in the extended graphics mode.
+
+> [!IMPORTANT]
+> The patch is compatible with **all versions of the AGI interpreter**.
 
 ---
 
@@ -542,7 +544,7 @@ Each character is an 8×8 bitmap.
 
 The font was designed with an even number of horizontal pixels to avoid distortion in the PC1's 16-color graphics mode.
 
-The standalone font patch is reported to be compatible with all AGI versions. The complete loader and the video patches distributed here are specific to AGI interpreter version **2.917**.
+The patch is compatible with all versions of the AGI interpreter.
 
 ## Memory / offsets reference
 
@@ -586,7 +588,6 @@ Working features:
 
 ## Known limitations
 
-- The reported compatibility of the standalone font patch does not imply compatibility of the complete loader: this version requires AGI 2.917.
 - Video behavior differs between DOSBox and real hardware.
 - The final color rendering depends on the video output and monitor being used.
 - The original `CGA_GRAF.OVL` file must be replaced with the modified version.
